@@ -9,9 +9,10 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
-# Install CJK fonts (Noto Sans CJK SC) and timezone data
+# Install CJK fonts (Noto Sans CJK SC), libatomic1 (for Playwright Node driver), and timezone data
 RUN apt-get update && apt-get install -y --no-install-recommends \
         tzdata \
+        libatomic1 \
         fonts-noto-cjk \
         fonts-noto-color-emoji \
         ca-certificates \
