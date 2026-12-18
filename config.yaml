@@ -1,0 +1,48 @@
+# GitHub 每日开源雷达 — 采集与筛选参数配置
+
+github:
+  # 空字符串表示全语言总榜（与原帖一致）；如需限定可写 python / rust / go 等
+  language: ""
+  since: "daily"
+  top_n: 10
+  # 是否保留 Top 10 之外（例如第 11 名）放进 PDF
+  include_extra_in_pdf: true
+  extra_limit: 2
+
+community:
+  top_n: 10
+  # 近 N 天已在社区精选推送过的项目不再重复入选
+  dedup_days: 7
+  # 社区精选最低 Star 数（避免推过于空壳的仓库）
+  min_stars: 5
+
+  hackernews:
+    enabled: true
+    # 扫描首页热帖 + Show HN 数量
+    top_stories_limit: 80
+    show_stories_limit: 60
+    min_score: 15
+
+  reddit:
+    enabled: true
+    subreddits:
+      - programming
+      - selfhosted
+      - MachineLearning
+      - LocalLLaMA
+      - opensource
+    posts_per_sub: 30
+    min_score: 10
+
+feedback:
+  # 为每个上榜项目自动反查 HN + Reddit 真实讨论与高赞评论
+  enabled: true
+  max_threads_per_repo: 2
+  max_comments_per_thread: 3
+
+render:
+  card_width: 1920
+  # 输出图片格式: png 或 jpeg
+  image_format: "jpeg"
+  jpeg_quality: 92
+  pdf_format: "A4"

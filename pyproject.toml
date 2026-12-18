@@ -1,0 +1,26 @@
+[project]
+name = "github-daily-radar"
+version = "1.0.0"
+description = "Daily GitHub Trending & Hacker News / Reddit open-source radar with visual cards, PDF reports, and WeCom/WeChat push."
+requires-python = ">=3.11"
+dependencies = [
+    "httpx>=0.27.0",
+    "beautifulsoup4>=4.12.3",
+    "lxml>=5.3.0",
+    "jinja2>=3.1.4",
+    "pyyaml>=6.0.2",
+    "python-dotenv>=1.0.1",
+    "playwright>=1.49.0",
+    "apscheduler>=3.10.4",
+    "tzdata>=2024.2",
+]
+
+[project.scripts]
+github-radar = "radar.main:main"
+
+[build-system]
+requires = ["setuptools>=69.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]

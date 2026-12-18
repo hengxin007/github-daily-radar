@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>{{ digest.date_str }} 社区精选</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1920px;
+    background: #ffffff;
+    font-family: "Noto Sans CJK SC", "Noto Sans SC", "Microsoft YaHei", "PingFang SC", "Segoe UI", system-ui, sans-serif;
+    color: #0f172a;
+    -webkit-font-smoothing: antialiased;
+  }
+  .canvas {
+    width: 1920px;
+    padding: 28px 34px 26px;
+  }
+
+  .banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 28px 38px;
+    border-radius: 22px;
+    background: linear-gradient(100deg, #eff6ff 0%, #f3f7fe 45%, #dbeafe 82%, #e0e7ff 100%);
+    border: 1.5px solid #dbeafe;
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .banner-left {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    z-index: 2;
+  }
+  .banner-icon {
+    width: 78px;
+    height: 78px;
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow: 0 6px 18px rgba(37, 99, 235, 0.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .banner-title {
+    font-size: 46px;
+    font-weight: 900;
+    color: #0f172a;
+    line-height: 1.15;
+  }
+  .banner-sub {
+    margin-top: 8px;
+    font-size: 23px;
+    color: #475569;
+    font-weight: 500;
+  }
+  .banner-art {
+    width: 310px;
+    height: 110px;
+    z-index: 2;
+  }
+
+  .meta-bar {
+    padding: 0 8px 16px;
+  }
+  .meta-date {
+    font-size: 20px;
+    color: #64748b;
+    margin-bottom: 6px;
+  }
+  .meta-count {
+    font-size: 24px;
+    font-weight: 800;
+    color: #059669;
+  }
+
+  .table-wrap {
+    border-radius: 18px;
+    overflow: hidden;
+    border: 1.5px solid #e2e8f0;
+    background: #ffffff;
+  }
+  .tbl-head {
+    display: grid;
+    grid-template-columns: 490px 1fr 165px 235px 215px;
+    align-items: center;
+    background: #f1f5f9;
+    padding: 15px 26px;
+    font-size: 21px;
+    font-weight: 700;
+    color: #334155;
+    border-bottom: 1.5px solid #e2e8f0;
+  }
+  .tbl-row {
+    display: grid;
+    grid-template-columns: 490px 1fr 165px 235px 215px;
+    align-items: center;
+    padding: 17px 26px;
+    min-height: 76px;
+    border-bottom: 1px solid #eef2f7;
+  }
+  .tbl-row:nth-child(even) {
+    background: #f8fafc;
+  }
+  .tbl-row:last-child {
+    border-bottom: none;
+  }
+
+  .repo-cell {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding-right: 16px;
+    min-width: 0;
+  }
+  .repo-link {
+    font-size: 23px;
+    font-weight: 800;
+    color: #0d9488;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .title-cell {
+    font-size: 21px;
+    line-height: 1.42;
+    color: #1e293b;
+    padding-right: 20px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .star-cell {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 23px;
+    font-weight: 800;
+    color: #0f172a;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .source-cell {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 14px;
+    border-radius: 9px;
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .badge-hn { background: #fff3e6; color: #ea580c; border: 1px solid #fed7aa; }
+  .badge-reddit { background: #dcfce7; color: #059669; border: 1px solid #a7f3d0; }
+  .badge-other { background: #ede9fe; color: #7c3aed; border: 1px solid #ddd6fe; }
+
+  .time-cell {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .time-main {
+    font-size: 19px;
+    color: #475569;
+    font-weight: 600;
+  }
+  .time-sub {
+    margin-top: 3px;
+    font-size: 16px;
+    color: #94a3b8;
+  }
+
+  .empty-box {
+    padding: 64px 32px;
+    text-align: center;
+    font-size: 22px;
+    color: #64748b;
+  }
+
+  .footer {
+    margin-top: 18px;
+    padding: 0 8px;
+    font-size: 17px;
+    color: #64748b;
+    line-height: 1.65;
+  }
+</style>
+</head>
+<body>
+<div class="canvas">
+  <div class="banner">
+    <div class="banner-left">
+      <div class="banner-icon">
+        <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#0d9488" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+          <circle cx="9" cy="7" r="4"/>
+          <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+        </svg>
+      </div>
+      <div>
+        <div class="banner-title">社区精选</div>
+        <div class="banner-sub">从 Hacker News &amp; Reddit 公开讨论发现值得关注的 GitHub 项目 · 保留来源与不同观点</div>
+      </div>
+    </div>
+
+    <svg class="banner-art" viewBox="0 0 310 110" xmlns="http://www.w3.org/2000/svg">
+      <rect x="64" y="14" width="132" height="82" rx="14" fill="#ffffff" stroke="#bfdbfe" stroke-width="2"/>
+      <circle cx="80" cy="28" r="3.5" fill="#f87171"/>
+      <circle cx="92" cy="28" r="3.5" fill="#fbbf24"/>
+      <circle cx="104" cy="28" r="3.5" fill="#34d399"/>
+      <polyline points="82,76 106,62 126,68 154,44 176,38" fill="none" stroke="#10b981" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="14" y="36" width="40" height="40" rx="12" fill="#34d399"/>
+      <polygon points="34,45 37,53 45,54 39,59 41,67 34,63 27,67 29,59 23,54 31,53" fill="#ffffff"/>
+      <rect x="214" y="24" width="76" height="62" rx="18" fill="#1e293b"/>
+      <circle cx="240" cy="52" r="7" fill="#93c5fd"/>
+      <circle cx="264" cy="52" r="7" fill="#93c5fd"/>
+      <path d="M242 68 Q252 75 262 68" fill="none" stroke="#f8fafc" stroke-width="3" stroke-linecap="round"/>
+    </svg>
+  </div>
+
+  <div class="meta-bar">
+    <div class="meta-date">最近更新 · 最新材料 {{ digest.date_str }} {{ digest.collected_at_bjt }} (北京时间)</div>
+    <div class="meta-count">共 {{ digest.community_picks | length }} 个项目 · 已自动排除官方日榜与近 7 日已推项目 · 非跨平台合并排名</div>
+  </div>
+
+  <div class="table-wrap">
+    <div class="tbl-head">
+      <div>项目</div>
+      <div>标题</div>
+      <div>Star</div>
+      <div>来源</div>
+      <div style="text-align:right;">最近更新</div>
+    </div>
+
+    {% if digest.community_picks %}
+      {% for repo in digest.community_picks %}
+      <div class="tbl-row">
+        <div class="repo-cell">
+          <svg width="26" height="26" viewBox="0 0 98 96" style="flex-shrink:0;">
+            <path fill-rule="evenodd" clip-rule="evenodd" d="M48.854 0C21.839 0 0 22 0 49.217c0 21.756 13.993 40.172 33.405 46.69 2.427.49 3.316-1.059 3.316-2.362 0-1.141-.08-5.052-.08-9.127-13.59 2.934-16.42-5.867-16.42-5.867-2.184-5.704-5.42-7.17-5.42-7.17-4.448-3.015.324-3.015.324-3.015 4.934.326 7.523 5.052 7.523 5.052 4.367 7.496 11.404 5.378 14.235 4.074.404-3.178 1.699-5.378 3.074-6.6-10.839-1.141-22.243-5.378-22.243-24.283 0-5.378 1.94-9.778 5.014-13.2-.485-1.222-2.184-6.275.486-13.038 0 0 4.125-1.304 13.426 5.052a46.97 46.97 0 0 1 12.214-1.63c4.125 0 8.33.571 12.213 1.63 9.302-6.356 13.427-5.052 13.427-5.052 2.67 6.763.97 11.816.485 13.038 3.155 3.422 5.015 7.822 5.015 13.2 0 18.905-11.404 23.06-22.324 24.283 1.78 1.548 3.316 4.481 3.316 9.126 0 6.6-.08 11.897-.08 13.526 0 1.304.89 2.853 3.316 2.364 19.412-6.52 33.405-24.935 33.405-46.691C97.707 22 75.788 0 48.854 0z" fill="#0f172a"/>
+          </svg>
+          <div class="repo-link">{{ repo.full_name }}</div>
+        </div>
+
+        <div class="title-cell">{{ repo.one_liner_zh or repo.description_en }}</div>
+
+        <div class="star-cell">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="#f59e0b"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <span>{{ repo.stars_display }}</span>
+        </div>
+
+        <div class="source-cell">
+          {% for src in repo.sources %}
+            {% if src == "Hacker News" %}
+              <span class="badge badge-hn">Hacker News</span>
+            {% elif src == "Reddit" %}
+              <span class="badge badge-reddit">Reddit</span>
+            {% else %}
+              <span class="badge badge-other">{{ src }}</span>
+            {% endif %}
+          {% endfor %}
+        </div>
+
+        <div class="time-cell">
+          <div class="time-main">{{ repo.discovered_at or (digest.date_str ~ " " ~ digest.collected_at_bjt) }}</div>
+          <div class="time-sub">收录 {{ repo.recorded_date or digest.date_str }}</div>
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="empty-box">今日社区暂未检索到满足条件的新增 GitHub 项目。</div>
+    {% endif %}
+  </div>
+
+  <div class="footer">
+    来源与 Star 为收录快照，未作实时更新，不跨平台合并评分；详细讨论链接与评论见同日 PDF 报告。<br/>
+    GitHub 每日开源雷达 · 社区精选
+  </div>
+</div>
+</body>
+</html>

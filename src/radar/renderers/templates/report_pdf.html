@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>GitHub 开源项目观察报告 - {{ digest.date_str }}</title>
+<style>
+  @page {
+    size: A4;
+    margin: 18mm 16mm 18mm 16mm;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Noto Sans CJK SC", "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif;
+    color: #1f2937;
+    font-size: 10.5pt;
+    line-height: 1.65;
+    margin: 0;
+  }
+  a {
+    color: #2563eb;
+    text-decoration: underline;
+    word-break: break-all;
+  }
+  .doc-header {
+    border-bottom: 2px solid #2563eb;
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+  }
+  .doc-title {
+    font-size: 19pt;
+    font-weight: 800;
+    color: #0f172a;
+    margin: 0 0 4px 0;
+  }
+  .doc-meta {
+    font-size: 9.2pt;
+    color: #64748b;
+  }
+  .note-box {
+    background: #f8fafc;
+    border-left: 3.5px solid #3b82f6;
+    padding: 10px 13px;
+    border-radius: 0 6px 6px 0;
+    margin-bottom: 12px;
+    font-size: 9.8pt;
+    color: #334155;
+  }
+  .note-box p { margin: 4px 0; }
+  .warn-box {
+    background: #fff7ed;
+    border-left: 3.5px solid #f97316;
+    padding: 8px 12px;
+    border-radius: 0 6px 6px 0;
+    margin-bottom: 12px;
+    font-size: 9.4pt;
+    color: #9a3412;
+  }
+  h1.section-title {
+    font-size: 15.5pt;
+    font-weight: 800;
+    color: #0f172a;
+    margin: 20px 0 10px 0;
+    padding-bottom: 5px;
+    border-bottom: 1.5px solid #e2e8f0;
+    page-break-after: avoid;
+  }
+  .repo-card {
+    margin-bottom: 16px;
+    page-break-inside: avoid;
+  }
+  h2.repo-title {
+    font-size: 12.5pt;
+    font-weight: 800;
+    color: #0f172a;
+    margin: 10px 0 6px 0;
+    page-break-after: avoid;
+  }
+  .tag {
+    display: inline-block;
+    font-size: 8.5pt;
+    font-weight: 700;
+    padding: 1px 7px;
+    border-radius: 4px;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+  .tag-hn { background: #fff3e6; color: #ea580c; }
+  .tag-reddit { background: #dcfce7; color: #059669; }
+  ul.repo-list {
+    margin: 0;
+    padding-left: 18px;
+  }
+  ul.repo-list li {
+    margin: 2.5px 0;
+  }
+  .label {
+    font-weight: 700;
+    color: #111827;
+  }
+  .thread-links {
+    margin-left: 4px;
+  }
+  .hot-list {
+    margin: 6px 0 12px 0;
+    padding-left: 18px;
+  }
+  .hot-list li {
+    margin: 4px 0;
+  }
+  .page-break {
+    page-break-before: always;
+  }
+</style>
+</head>
+<body>
+
+<div class="doc-header">
+  <div class="doc-title">GitHub 每日开源项目观察报告 · {{ digest.date_str }}</div>
+  <div class="doc-meta">
+    采集时间：北京时间 {{ digest.date_str }} {{ digest.collected_at_bjt }} ·
+    生成模式：{% if digest.mode == "llm" %}AI 深度研报模式{% else %}纯爬虫 + 免费翻译模式（0 LLM 费用）{% endif %}
+  </div>
+</div>
+
+<div class="note-box">
+  <p><strong>采集说明：</strong>北京时间 {{ digest.collected_at_bjt }} 查阅 <a href="https://github.com/trending?since=daily">GitHub Trending 日榜</a>；下列顺序与官方页面一致，本次页面共列出 {{ digest.trending_total_seen }} 个项目。“今日增长”采用官方页面 stars today 滚动口径，并非北京时间自然日增量。最新提交日期取仓库默认分支最近一次推送时间（UTC）。</p>
+  <p><strong>主要观察：</strong>{{ digest.main_observation_zh }}</p>
+</div>
+
+{% if digest.warnings %}
+<div class="warn-box">
+  <strong>本次运行提示：</strong>{{ digest.warnings | join("；") }}
+</div>
+{% endif %}
+
+<h1 class="section-title">GitHub Trending Top {{ digest.trending_top | length }}</h1>
+
+{% for repo in digest.trending_top %}
+<div class="repo-card">
+  <h2 class="repo-title">{{ repo.rank }}. {{ repo.full_name }}</h2>
+  <ul class="repo-list">
+    <li><span class="label">GitHub URL：</span><a href="{{ repo.url }}">{{ repo.url }}</a></li>
+    <li><span class="label">标题：</span>{{ repo.one_liner_zh }}</li>
+    {% if repo.description_en and repo.description_en != repo.one_liner_zh %}
+    <li><span class="label">英文原简介：</span>{{ repo.description_en }}</li>
+    {% endif %}
+    <li><span class="label">开发语言：</span>{{ repo.language or "未标注" }}{% if repo.license_name %} · <span class="label">协议：</span>{{ repo.license_name }}{% endif %}</li>
+    <li><span class="label">今日增长（stars 增量）：</span>{{ repo.stars_today_display }}</li>
+    <li><span class="label">累计 Star：</span>约 {{ repo.stars_display }}（{{ "{:,}".format(repo.stars) }}） · <span class="label">Fork 数：</span>{{ "{:,}".format(repo.forks) }}</li>
+    {% if repo.last_commit_utc %}
+    <li><span class="label">最新提交日期：</span>{{ repo.last_commit_utc }}</li>
+    {% endif %}
+    {% if repo.summary_zh %}
+    <li><span class="label">项目简介：</span>{{ repo.summary_zh }}</li>
+    {% endif %}
+    {% if repo.use_cases_zh %}
+    <li><span class="label">使用场景 / 方向：</span>{{ repo.use_cases_zh }}</li>
+    {% endif %}
+    {% if repo.growth_analysis_zh %}
+    <li><span class="label">增长原因分析：</span>{{ repo.growth_analysis_zh }}</li>
+    {% endif %}
+    {% if repo.target_audience_zh %}
+    <li><span class="label">适合人群：</span>{{ repo.target_audience_zh }}</li>
+    {% endif %}
+    <li>
+      <span class="label">来自公开社区的反馈总结：</span>{{ repo.community_feedback_zh }}
+      {% if repo.community_threads %}
+        <span class="thread-links">
+          {% for th in repo.community_threads %}
+            <a href="{{ th.url }}">[{{ th.source }}{% if th.subreddit %} {{ th.subreddit }}{% endif %} 原帖]</a>
+          {% endfor %}
+        </span>
+      {% endif %}
+    </li>
+    <li><span class="label">Star 增长趋势判断：</span>{{ repo.star_trend_zh }}</li>
+    <li><span class="label">使用注意事项：</span>{{ repo.cautions_zh }}</li>
+  </ul>
+</div>
+{% endfor %}
+
+{% if digest.trending_extra %}
+<h1 class="section-title">Top 10 之外</h1>
+{% for repo in digest.trending_extra %}
+<div class="repo-card">
+  <h2 class="repo-title">{{ repo.rank }}. {{ repo.full_name }}</h2>
+  <ul class="repo-list">
+    <li><span class="label">GitHub URL：</span><a href="{{ repo.url }}">{{ repo.url }}</a></li>
+    <li><span class="label">标题：</span>{{ repo.one_liner_zh }}</li>
+    <li><span class="label">开发语言：</span>{{ repo.language or "未标注" }} · <span class="label">今日增长：</span>{{ repo.stars_today_display }} · <span class="label">累计 Star：</span>{{ "{:,}".format(repo.stars) }} · <span class="label">Fork：</span>{{ "{:,}".format(repo.forks) }}</li>
+    <li><span class="label">社区反馈：</span>{{ repo.community_feedback_zh }}
+      {% for th in repo.community_threads %}<a href="{{ th.url }}">[{{ th.source }} 原帖]</a> {% endfor %}
+    </li>
+    <li><span class="label">使用注意事项：</span>{{ repo.cautions_zh }}</li>
+  </ul>
+</div>
+{% endfor %}
+{% endif %}
+
+{% if digest.hn_hot_topics or digest.reddit_hot_topics %}
+<h1 class="section-title">其他社区观察</h1>
+<ul class="hot-list">
+  {% if digest.hn_hot_topics %}
+  <li>
+    <span class="label">Hacker News 热门（<a href="https://news.ycombinator.com/">HN 首页</a>）：</span>
+    {% for ht in digest.hn_hot_topics %}
+      <a href="{{ ht.url }}">“{{ ht.title_zh or ht.title }}”</a>（{{ ht.score }} points / {{ ht.comments_count }} 评论）{% if not loop.last %}；{% endif %}
+    {% endfor %}
+  </li>
+  {% endif %}
+  {% if digest.reddit_hot_topics %}
+  <li>
+    <span class="label">Reddit 技术板块热帖：</span>
+    {% for ht in digest.reddit_hot_topics %}
+      <strong>{{ ht.subreddit }}</strong> <a href="{{ ht.url }}">“{{ ht.title_zh or ht.title }}”</a>（{{ ht.score }} 赞 / {{ ht.comments_count }} 评）{% if not loop.last %}；{% endif %}
+    {% endfor %}
+  </li>
+  {% endif %}
+</ul>
+{% endif %}
+
+<div class="page-break"></div>
+
+<h1 class="section-title">社区精选（Hacker News &amp; Reddit）</h1>
+<div class="note-box">
+  <p><strong>采集说明：</strong>本期从 Hacker News（首页与 Show HN）及 Reddit 技术板块公开讨论中自动筛选出 {{ digest.community_picks | length }} 个 GitHub 开源项目；已排除当日出现在 GitHub 官方日榜及近 7 日已推送的项目。Star 与 Fork 以北京时间 {{ digest.collected_at_bjt }} 的 GitHub API 读数为准，本地 SQLite 持续记录跨日快照。</p>
+</div>
+
+{% for repo in digest.community_picks %}
+<div class="repo-card">
+  <h2 class="repo-title">
+    {{ loop.index }}. {{ repo.full_name }}
+    {% for src in repo.sources %}
+      <span class="tag {% if src == 'Hacker News' %}tag-hn{% else %}tag-reddit{% endif %}">{{ src }}</span>
+    {% endfor %}
+  </h2>
+  <ul class="repo-list">
+    <li><span class="label">GitHub URL：</span><a href="{{ repo.url }}">{{ repo.url }}</a></li>
+    <li><span class="label">标题：</span>{{ repo.one_liner_zh }}</li>
+    {% if repo.description_en and repo.description_en != repo.one_liner_zh %}
+    <li><span class="label">英文原简介：</span>{{ repo.description_en }}</li>
+    {% endif %}
+    <li><span class="label">开发语言：</span>{{ repo.language or "未标注" }}{% if repo.license_name %} · <span class="label">协议：</span>{{ repo.license_name }}{% endif %}</li>
+    <li><span class="label">累计 Star：</span>约 {{ repo.stars_display }}（{{ "{:,}".format(repo.stars) }}） · <span class="label">Fork 数：</span>{{ "{:,}".format(repo.forks) }}</li>
+    {% if repo.last_commit_utc %}
+    <li><span class="label">最新提交日期：</span>{{ repo.last_commit_utc }}</li>
+    {% endif %}
+    {% if repo.summary_zh %}
+    <li><span class="label">项目简介：</span>{{ repo.summary_zh }}</li>
+    {% endif %}
+    {% if repo.use_cases_zh %}
+    <li><span class="label">使用场景 / 方向：</span>{{ repo.use_cases_zh }}</li>
+    {% endif %}
+    {% if repo.growth_analysis_zh %}
+    <li><span class="label">增长原因分析：</span>{{ repo.growth_analysis_zh }}</li>
+    {% endif %}
+    {% if repo.target_audience_zh %}
+    <li><span class="label">适合人群：</span>{{ repo.target_audience_zh }}</li>
+    {% endif %}
+    <li>
+      <span class="label">来自公开社区的反馈总结：</span>{{ repo.community_feedback_zh }}
+      {% if repo.community_threads %}
+        <span class="thread-links">
+          {% for th in repo.community_threads %}
+            <a href="{{ th.url }}">[{{ th.source }}{% if th.subreddit %} {{ th.subreddit }}{% endif %} 原帖]</a>
+          {% endfor %}
+        </span>
+      {% endif %}
+    </li>
+    <li><span class="label">Star 增长趋势判断：</span>{{ repo.star_trend_zh }}</li>
+    <li><span class="label">使用注意事项：</span>{{ repo.cautions_zh }}</li>
+  </ul>
+</div>
+{% endfor %}
+
+</body>
+</html>
